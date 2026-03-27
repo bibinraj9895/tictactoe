@@ -7,7 +7,7 @@ body {
 
 .app {
   padding: 20px;
-  color: blue;
+  color: rgb(245, 3, 92);
   font-size: larger;
 }
 
@@ -41,7 +41,7 @@ body {
   gap: 20px;
 }
 
-.buttons button {
+.buttons{
   margin: 10px;
   padding: 10px 20px;
   cursor: pointer;

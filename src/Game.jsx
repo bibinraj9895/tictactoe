@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Square from "./Square";
+import './App.css'
 
 
 
@@ -11,89 +12,69 @@ const winningCombinations = [
 
 function Game() {
 
-    const [board, setBoard] = useState(Array(9).fill(null));
-    const [isXTurn, setIsXTurn] = useState(true);
-    const [winner, setWinner] = useState(null);
+   const [board, setBoard] = useState(Array(9).fill(null));
+  const [isXTurn, setIsXTurn] = useState(true);
+  const [winner, setWinner] = useState(null);
 
-    const [score, setScore] = useState(() => {
-        const saved = localStorage.getItem("score");
-        return saved ? JSON.parse(saved) : { X: 0, O: 0 };
-    });
+  const checkWinner = (newBoard) => {
+    for (let combo of winningCombinations) {
+      const [a, b, c] = combo;
+      if (
+        newBoard[a] &&
+        newBoard[a] === newBoard[b] &&
+        newBoard[a] === newBoard[c]
+      ) {
+        return newBoard[a];
+      }
+    }
+    return null;
+  };
 
-    useEffect(() => {
-        localStorage.setItem("score", JSON.stringify(score));
-    }, [score]);
+  const handleClick = (index) => {
+    if (board[index] || winner) return;
 
-    const checkWinner = (newBoard) => {
-        for (let combo of winningCombinations) {
-            const [a, b, c] = combo;
-            if (
-                newBoard[a] &&
-                newBoard[a] === newBoard[b] &&
-                newBoard[a] === newBoard[c]
-            ) {
-                return newBoard[a];
-            }
-        }
-        return null;
-    };
+    const newBoard = [...board];
+    newBoard[index] = isXTurn ? "X" : "O";
 
-    const handleClick = (index) => {
-        if (board[index] || winner) return;
+    const win = checkWinner(newBoard);
 
-        const newBoard = [...board];
-        newBoard[index] = isXTurn ? "X" : "O";
+    setBoard(newBoard);
+    setIsXTurn(!isXTurn);
 
-        const win = checkWinner(newBoard);
+    if (win) {
+      setWinner(win);
+    }
+  };
 
-        setBoard(newBoard);
-        setIsXTurn(!isXTurn);
+  const resetGame = () => {
+    setBoard(Array(9).fill(null));
+    setWinner(null);
+    setIsXTurn(true);
+  };
 
-        if (win) {
-            setWinner(win);
-            setScore((prev) => ({
-                ...prev,
-                [win]: prev[win] + 1,
-            }));
-        }
-    };
-
-    const resetGame = () => {
-        setBoard(Array(9).fill(null));
-        setWinner(null);
-    };
-
-    const resetScore = () => {
-        setScore({ X: 0, O: 0 });
-        localStorage.removeItem("score");
-    };
+  const isDraw = !winner && board.every(cell => cell !== null);
 
 
     return (
         <div className="game">
-            <div className="scoreboard">
-                <h3>Score Card</h3><br />
-                <p>❌ : {score.X}</p>
-                <p>⭕ : {score.O}</p>
-            </div>
+      
+      <h2>
+        {winner
+          ? `Winner: ${winner}`
+          : isDraw
+          ? "It's a Draw!"
+          : `Turn: ${isXTurn ? "X" : "O"}`}
+      </h2>
 
-            <h2>
-                {winner
-                    ? `Winner: ${winner}`
-                    : `Turn: ${isXTurn ? "X" : "O"}`}
-            </h2>
+      <div className="board">
+        {board.map((val, i) => (
+          <Square key={i} value={val} onClick={() => handleClick(i)} />
+        ))}
+      </div>
 
-            <div className="board">
-                {board.map((val, i) => (
-                    <Square key={i} value={val} onClick={() => handleClick(i)} />
-                ))}
-            </div>
+      <button className='buttons' onClick={resetGame}>Reset Game</button>
 
-            <div className="buttons">
-                <button className='b1' onClick={resetGame}>Reset Game</button>
-                <button onClick={resetScore}>Reset Score</button>
-            </div>
-        </div>
+    </div>
     )
 }
 
